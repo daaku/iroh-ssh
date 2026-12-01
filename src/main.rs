@@ -183,14 +183,12 @@ async fn server(args: ServerArgs) -> anyhow::Result<()> {
         let accepting = match incoming.accept() {
             Ok(accepting) => accepting,
             Err(cause) => {
-                tracing::warn!("error accepting connection: {cause}");
-                // if accept fails, we want to continue accepting connections
+                tracing::debug!("error accepting connection: {cause}");
                 continue;
             }
         };
         tokio::spawn(async move {
             if let Err(cause) = handle_endpoint_accept(accepting, ssh_port).await {
-                // we should know about it, but it's not fatal
                 tracing::warn!("error handling connection: {cause:#}");
             }
         });
