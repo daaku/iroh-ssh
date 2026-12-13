@@ -82,7 +82,8 @@ struct CommonArgs {
     /// Use only these relay servers, replacing the defaults (repeatable)
     ///
     /// Without --relay-url or --extra-relay-url, the relays can instead be set
-    /// in IROH_RELAY_URL, separated by commas.
+    /// in IROH_RELAY_URL, separated by commas. A token for relays that require
+    /// one is read from IROH_RELAY_ACCESS_TOKEN, and only sent to these relays.
     #[arg(long, value_name = "URL", conflicts_with = "extra_relay_url")]
     relay_url: Vec<RelayUrl>,
 
@@ -384,8 +385,10 @@ async fn create_endpoint(
     Ok(builder.bind().await?)
 }
 
+/// The token for the configured relays, from IROH_RELAY_ACCESS_TOKEN: the name
+/// iroh-relay reads its shared token from, so one env file can serve both.
 fn relay_auth_token() -> Option<String> {
-    std::env::var("IROH_RELAY_TOKEN")
+    std::env::var("IROH_RELAY_ACCESS_TOKEN")
         .ok()
         .filter(|token| !token.is_empty())
 }
